@@ -1,6 +1,7 @@
 package com.template
 
 import org.assertj.core.api.Assertions.assertThat
+import org.awaitility.Awaitility.await
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -8,8 +9,10 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.context.annotation.Import
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.web.servlet.assertj.MockMvcTester
 import org.springframework.test.web.servlet.assertj.MvcTestResult
+import java.time.Duration
 
 /**
  * 요청 값이 DB 컬럼 정의를 벗어나면 DB 오류(500)나 엉뚱한 오류 코드가 아니라 400으로 거절되는지 HTTP 레벨에서 검증한다.
@@ -19,6 +22,7 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult
 @Import(TestcontainersConfiguration::class)
 class ApiValidationTests(
     @Autowired private val mvc: MockMvcTester,
+    @Autowired private val jdbcTemplate: JdbcTemplate,
 ) {
     @Test
     fun `이름이 255자를 넘으면 DUPLICATE_EMAIL이 아니라 400 INVALID_REQUEST로 응답한다`() {
@@ -117,6 +121,18 @@ class ApiValidationTests(
         assertThat(result).hasStatusOk()
         assertThat(result).bodyJson().extractingPath("$.success").isEqualTo(true)
         assertThat(result).bodyJson().extractingPath("$.data").isNull()
+
+        // 비동기 리스너의 커밋 전에 다음 테스트가 TRUNCATE하면 이벤트 보관과 교착될 수 있다.
+        await().atMost(Duration.ofSeconds(10)).untilAsserted {
+            assertThat(jdbcTemplate.queryForObject("select count(*) from event_publication", Int::class.java)).isZero()
+            assertThat(
+                jdbcTemplate.queryForObject(
+                    "select count(*) from event_publication_archive " +
+                        "where event_type = 'com.template.member.MemberDeactivatedEvent'",
+                    Int::class.java,
+                ),
+            ).isEqualTo(1)
+        }
     }
 
     @Test
