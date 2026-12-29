@@ -5,9 +5,9 @@
 **Kotlin, Spring Boot, Spring Modulith로 만든 프로덕션 지향 모듈러 모놀리스 템플릿**
 
 [![CI](https://github.com/hyunolike/kotlin-spring-modulith-template/actions/workflows/ci.yml/badge.svg)](https://github.com/hyunolike/kotlin-spring-modulith-template/actions/workflows/ci.yml)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
-[![Spring Modulith](https://img.shields.io/badge/Spring%20Modulith-2.1-6DB33F?logo=spring&logoColor=white)](https://spring.io/projects/spring-modulith)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![Spring Modulith](https://img.shields.io/badge/Spring%20Modulith-2.2-6DB33F?logo=spring&logoColor=white)](https://spring.io/projects/spring-modulith)
 [![JDK](https://img.shields.io/badge/JDK-21-437291?logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/21/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -115,6 +115,21 @@ docker run --rm -p 8080:8080 \
 이미지는 `prod` 프로파일로 실행됩니다. 기동할 때 Flyway가 데이터베이스를 마이그레이션하고,
 로그는 한 줄 JSON으로 남으며, Swagger UI는 꺼져 있습니다. 테스트와 정적 분석은 CI가 맡고
 이미지 빌드는 jar만 만듭니다.
+
+운영 이미지를 로컬에서 검증하려면 Docker와 함께 Bash, curl, Python 3를 준비하고 실행합니다.
+
+```bash
+./scripts/verify-container.sh kotlin-spring-modulith-template
+```
+
+검증 스크립트는 메모리에 새 PostgreSQL 17 데이터베이스를 만들고 전용 Docker 네트워크와
+임의의 로컬 포트에서 앱을 실행합니다. 헬스 체크, root가 아닌 사용자로 실행되는지,
+운영 API 문서 비활성화, 회원 등록 → 주문 → 비활성화 → 비동기 주문 취소를 확인합니다.
+성공하거나 실패하거나 중단되면 이번 실행에서 만든 컨테이너와 네트워크를 정리합니다.
+로컬 데이터베이스는 사용하지 않습니다. CI도 빌드와 테스트가 통과한 뒤 같은 검증을 실행합니다.
+
+인증 방식은 이 템플릿을 사용하는 애플리케이션에서 선택합니다. 예제 회원 및 주문 API는
+인증 정보를 요구하지 않습니다.
 
 ## 프로젝트 구조
 
@@ -264,7 +279,7 @@ W3C `traceparent` 헤더가 들어오면 그 추적을 이어받습니다.
 기여를 환영합니다! 버그 리포트, 기능 제안, PR 모두 이 템플릿을 더 좋게
 만드는 데 도움이 됩니다.
 
-1. **Fork** 후 `main`에서 브랜치를 생성합니다
+1. **Fork** 후 `develop`에서 브랜치를 생성합니다
 
    ```bash
    git checkout -b feat/amazing-feature

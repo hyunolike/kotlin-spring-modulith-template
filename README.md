@@ -5,9 +5,9 @@
 **A production-ready modular monolith template built with Kotlin, Spring Boot, and Spring Modulith**
 
 [![CI](https://github.com/hyunolike/kotlin-spring-modulith-template/actions/workflows/ci.yml/badge.svg)](https://github.com/hyunolike/kotlin-spring-modulith-template/actions/workflows/ci.yml)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
-[![Spring Modulith](https://img.shields.io/badge/Spring%20Modulith-2.1-6DB33F?logo=spring&logoColor=white)](https://spring.io/projects/spring-modulith)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![Spring Modulith](https://img.shields.io/badge/Spring%20Modulith-2.2-6DB33F?logo=spring&logoColor=white)](https://spring.io/projects/spring-modulith)
 [![JDK](https://img.shields.io/badge/JDK-21-437291?logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/21/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -114,6 +114,23 @@ docker run --rm -p 8080:8080 \
 The image runs with the `prod` profile: Flyway migrates the database on
 startup, logs are one-line JSON, and Swagger UI is off. Tests and static
 analysis are left to CI; the image build only assembles the jar.
+
+To verify the production image locally, install Bash, curl and Python 3 in
+addition to Docker, then run:
+
+```bash
+./scripts/verify-container.sh kotlin-spring-modulith-template
+```
+
+The check starts a fresh PostgreSQL 17 database in memory and the application
+on a private Docker network with a random loopback port. It checks health,
+non-root execution, disabled API docs, and registration → order placement →
+deactivation → asynchronous cancellation. It removes its own containers and
+network on exit, including failure or interruption, without using your local
+database. CI runs the same check after the build and tests pass.
+
+Authentication is left to the application using this template; the sample
+member and order endpoints do not require credentials.
 
 ## Project Structure
 
@@ -271,7 +288,7 @@ with `MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED=true`.
 Contributions are welcome! Bug reports, feature suggestions, and pull
 requests all help make this template better.
 
-1. **Fork** the repository and create your branch from `main`
+1. **Fork** the repository and create your branch from `develop`
 
    ```bash
    git checkout -b feat/amazing-feature

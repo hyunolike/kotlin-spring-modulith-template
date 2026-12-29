@@ -13,6 +13,9 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  LANG: C.UTF-8
+
 jobs:
   build:
     name: Build & Test
@@ -41,3 +44,21 @@ jobs:
           name: test-reports
           path: build/reports/tests/test
           retention-days: 7
+
+  container:
+    name: Container Smoke
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build production image
+        run: docker build -t kotlin-spring-modulith-template:ci .
+
+      - name: Verify production container against a fresh database
+        run: ./scripts/verify-container.sh kotlin-spring-modulith-template:ci
+
+      - name: Verify cleanup after failure and interruption
+        run: python3 scripts/check-container-cleanup.py
