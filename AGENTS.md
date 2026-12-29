@@ -18,6 +18,7 @@ Modulith modules: `shared` (OPEN), `member`, `order`.
 ./gradlew bootRun                                           # local run (starts PostgreSQL via compose.yaml)
 ./gradlew clean build                                       # full verification before finishing work
 docker build -t kotlin-spring-modulith-template .           # container image (prod profile, no tests inside)
+./scripts/verify-container.sh kotlin-spring-modulith-template # isolated production container smoke check
 ```
 
 ## Architecture Rules (enforced by tests — do not break)

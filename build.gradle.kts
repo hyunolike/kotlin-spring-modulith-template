@@ -1,8 +1,8 @@
 plugins {
-    kotlin("jvm") version "2.4.21"
-    kotlin("plugin.spring") version "2.4.21"
-    kotlin("plugin.jpa") version "2.4.21"
-    id("org.springframework.boot") version "4.1.2"
+    kotlin("jvm") version "2.5.0"
+    kotlin("plugin.spring") version "2.5.0"
+    kotlin("plugin.jpa") version "2.5.0"
+    id("org.springframework.boot") version "4.2.0"
     id("io.spring.dependency-management") version "1.1.7"
     id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
     id("io.gitlab.arturbosch.detekt") version "1.23.8"
@@ -15,7 +15,7 @@ repositories {
     mavenCentral()
 }
 
-extra["springModulithVersion"] = "2.1.0"
+extra["springModulithVersion"] = "2.2.0"
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
@@ -27,7 +27,7 @@ dependencies {
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("org.springframework.modulith:spring-modulith-starter-core")
     implementation("org.springframework.modulith:spring-modulith-starter-jpa")
-    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.0")
     implementation("org.springframework.boot:spring-boot-starter-flyway")
 
     runtimeOnly("org.springframework.modulith:spring-modulith-runtime")
@@ -76,7 +76,7 @@ ktlint {
 }
 
 // ktlint도 detekt처럼 자신이 컴파일된 Kotlin 버전으로 실행되어야 한다.
-// 프로젝트 Kotlin 버전(2.4.x)이 ktlint 설정까지 강제 상향되면
+// 프로젝트 Kotlin 버전이 ktlint 설정까지 강제 상향되면
 // "Extensions storage is not registered"로 모든 ktlint 태스크가 실패한다.
 configurations.matching { it.name == "ktlint" }.all {
     resolutionStrategy.eachDependency {
