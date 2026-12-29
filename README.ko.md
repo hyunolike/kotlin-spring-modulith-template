@@ -18,18 +18,25 @@
 
 ---
 
-<table>
-<tr>
-<td width="38%" align="center">
-<img width="260" alt="Spring Modulith module diagram" src="https://github.com/user-attachments/assets/a1403171-6f70-4fe2-8143-eb5b91cc013d" />
-</td>
-<td width="62%" valign="top">
-패키지 경계가 곧 모듈 경계이며, 이 규칙은 테스트로 강제됩니다.
-모듈 간 통신은 파사드 인터페이스(동기)와 도메인 이벤트(비동기)로만 허용되어,
-모놀리스의 단순함을 유지하면서 마이크로서비스 수준의 경계를 얻을 수 있습니다.
-</td>
-</tr>
-</table>
+<p align="center">
+  <img src="assets/readme/module-house.webp" width="960" alt="3D 모듈 하우스: 하나의 Spring Modulith 앱 안에 order, member, shared가 있습니다. 실선 호출은 order에서 member로, 점선 이벤트는 member에서 order로 향합니다. 앱은 Docker 이미지로 패키징하고 PostgreSQL은 별도로 실행합니다." />
+</p>
+
+<p align="center">
+  <a href="https://kotlinlang.org"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/logos/kotlin-dark.svg" /><img src="assets/readme/logos/kotlin-light.svg" height="28" alt="Kotlin" /></picture></a>
+  &nbsp; &nbsp;
+  <a href="https://spring.io/projects/spring-modulith"><img src="assets/readme/logos/spring.svg" height="28" alt="Spring 로고" /> Spring Modulith</a>
+</p>
+<p align="center">
+  <a href="https://www.docker.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/readme/logos/docker-dark.svg" /><img src="assets/readme/logos/docker-light.svg" height="24" alt="Docker" /></picture></a>
+  &nbsp; &nbsp;
+  <a href="https://www.postgresql.org"><img src="assets/readme/logos/postgresql.svg" height="28" alt="PostgreSQL 코끼리 로고" /> PostgreSQL</a>
+</p>
+
+**하나의 앱 안에 세 모듈이 있습니다.** 실선은 `order → member` 파사드 호출,
+점선은 `member → order` 비동기 이벤트입니다. 두 모듈은 `shared`를 함께 사용합니다.
+PostgreSQL은 앱 이미지와 별도로 실행합니다.
+의존 관계 규칙은 [모듈 간 통신](#모듈-간-통신)에서 확인할 수 있습니다.
 
 ## 목차
 
