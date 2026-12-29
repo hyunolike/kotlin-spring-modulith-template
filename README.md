@@ -41,6 +41,7 @@ simplicity.
 - [Adding a New Module](#adding-a-new-module)
 - [Testing](#testing)
 - [Configuration Profiles](#configuration-profiles)
+- [Troubleshooting](#troubleshooting)
 - [Contributing](#contributing)
 - [License](#license)
 - [References](#references)
@@ -64,12 +65,18 @@ simplicity.
 
 ### Prerequisites
 
-- Docker (for local PostgreSQL and Testcontainers)
-- JDK 21 — auto-provisioned by the Gradle toolchain if missing
+- Docker running, with the `docker compose` command available (local PostgreSQL and Testcontainers)
+- JDK 21 available through `JAVA_HOME` or `PATH` to start Gradle; the project targets JDK 21
+
+Dependency versions are defined in [build.gradle.kts](build.gradle.kts) and
+[gradle-wrapper.properties](gradle/wrapper/gradle-wrapper.properties). Use
+`./gradlew`; a separate Gradle installation is not required.
 
 ### Run
 
 ```bash
+git clone --branch develop https://github.com/hyunolike/kotlin-spring-modulith-template.git
+cd kotlin-spring-modulith-template
 ./gradlew bootRun
 ```
 
@@ -77,6 +84,10 @@ PostgreSQL from `compose.yaml` starts automatically. Then visit:
 
 - Swagger UI: http://localhost:8080/swagger-ui.html
 - Health check: http://localhost:8080/actuator/health
+
+For a database client on your host, use `localhost:5433`, database `template`,
+username `template`, password `template`. Compose maps that host port to
+PostgreSQL's container port `5432`; Spring Boot discovers the mapping.
 
 ### Try the API
 
@@ -86,15 +97,22 @@ curl -X POST localhost:8080/api/v1/members \
   -H 'Content-Type: application/json' \
   -d '{"name":"Jane","email":"jane@example.com"}'
 
+# Set this to data.id from the registration response before continuing
+member_id=1
+
 # Place an order (order module validates the member via MemberApi)
 curl -X POST localhost:8080/api/v1/orders \
   -H 'Content-Type: application/json' \
-  -d '{"memberId":1,"productName":"Keyboard","amount":120000}'
+  -d "{\"memberId\":$member_id,\"productName\":\"Keyboard\",\"amount\":120000}"
 
 # Deactivate the member → MemberDeactivatedEvent → orders are cancelled asynchronously
-curl -X POST localhost:8080/api/v1/members/1/deactivate
-curl "localhost:8080/api/v1/orders?memberId=1"   # status: CANCELLED
+curl -X POST "localhost:8080/api/v1/members/$member_id/deactivate"
+curl "localhost:8080/api/v1/orders?memberId=$member_id&page=0&size=20"
 ```
+
+Deactivation returns `200` with `{"success":true,"data":null,"error":null}`.
+Order cancellation runs asynchronously, so an immediate list request may still
+show `PLACED`. Query again to observe `CANCELLED`.
 
 List endpoints are paginated: `?page=0&size=20` (defaults; `size` is capped at
 100) and answer with `content`, `page`, `size`, `totalElements`, `totalPages`,
@@ -106,10 +124,15 @@ List endpoints are paginated: `?page=0&size=20` (defaults; `size` is capped at
 docker build -t kotlin-spring-modulith-template .
 
 docker run --rm -p 8080:8080 \
-  -e DB_URL=jdbc:postgresql://<host>:5432/template \
+  -e 'DB_URL=jdbc:postgresql://db-host:5432/template' \
   -e DB_USERNAME=template -e DB_PASSWORD=template \
   kotlin-spring-modulith-template
 ```
+
+Replace `db-host` and the database credentials with a PostgreSQL server reachable
+from inside the application container. `localhost` there points to the application
+container itself. The container command expects an existing database server; use
+the smoke check below for an isolated application and database together.
 
 The image runs with the `prod` profile: Flyway migrates the database on
 startup, logs are one-line JSON, and Swagger UI is off. Tests and static
@@ -167,8 +190,12 @@ importing them from another module fails `ModularityTests`.
 
 | Pattern | How | Example in this template |
 |---|---|---|
-| Synchronous call | Facade interface in the target module's root | `OrderService` → `MemberApi.getMember()` |
+| Synchronous call | Facade interface in the target module's root | `OrderService` → `MemberApi.getMemberWithSharedLock()` |
 | Asynchronous notification | Domain event + `@ApplicationModuleListener` | `MemberDeactivatedEvent` → order module cancels the member's orders |
+
+Order placement reads the member under a shared lock until the order transaction
+commits. Member deactivation waits for that lock, so its listener can see and
+cancel the committed order. Call the locking facade from a write transaction.
 
 Compile-time dependencies point in one direction only; business flows travel
 back through events at runtime:
@@ -193,10 +220,11 @@ Events are persisted in the Event Publication Registry (`event_publication`
 table). If a listener fails, the record stays there as `FAILED`, and
 `EventPublicationMaintenance` resubmits it on a schedule
 (`template.events.resubmission.*`). Resubmission is claimed atomically in the
-database, so several instances never replay the same event twice, and it stops
-after `max-attempts` so a poison event does not retry forever. Publications
+database to prevent concurrent resubmission of the same publication. Delivery
+can still repeat after a failure, so listeners must be idempotent. Resubmission
+stops after `max-attempts` so a poison event does not retry forever. Publications
 stuck mid-flight (e.g. the instance died) are flipped to `FAILED` by
-`spring.modulith.events.staleness.*`. Listeners must therefore be idempotent.
+`spring.modulith.events.staleness.*`.
 Completed publications move to `event_publication_archive` and are purged after
 `template.events.archive.retention`:
 
@@ -221,6 +249,11 @@ sequenceDiagram
     Note over R: failed publications are<br/>resubmitted on a schedule
 ```
 
+Defaults in [application.yml](src/main/resources/application.yml): resubmit
+every minute with at most 10 attempts including the first, use a 5-minute
+staleness threshold, and purge archives older than 30 days daily at 04:00 in
+the application's scheduling time zone.
+
 ## Adding a New Module
 
 1. Create a `com.template.<module>` package
@@ -244,8 +277,30 @@ sequenceDiagram
 - `MemberModuleTests` / `OrderModuleTests` — module-scoped tests using the
   `Scenario` DSL to assert event publication and consumption. Each one runs
   only its own module's migrations (plus `shared`)
-- Every table is truncated before each test (`DatabaseCleanupListener`,
-  registered for all Spring tests), so tests never depend on each other's data
+- Application tables are truncated before each test (`DatabaseCleanupListener`,
+  registered for all Spring tests); Flyway history tables are retained
+- Tests that publish async events must await committed listener work before
+  returning, so the next test's cleanup cannot race unfinished transactions
+
+### CI
+
+[ci.yml](.github/workflows/ci.yml) runs on pushes to `develop` or `main` and
+pull requests targeting those branches, using a UTF-8 locale for Korean test names.
+
+| Job | Checks |
+|---|---|
+| Build & Test | `./gradlew build`: compilation, tests with PostgreSQL, ktlint, detekt and module verification |
+| Container Smoke | After Build & Test succeeds: production image build, fresh-database API/event flow, and cleanup after application failure and `SIGTERM` |
+
+To run the cleanup checks locally with Docker, Bash, curl and Python 3:
+
+```bash
+python3 scripts/check-container-cleanup.py
+```
+
+Failed JVM test reports are uploaded as `test-reports` for seven days. Container
+smoke failures print the owned containers' logs in the job output. The workflow
+verifies the image; it does not publish it or deploy the application.
 
 ## Configuration Profiles
 
@@ -283,6 +338,16 @@ one. To ship telemetry, set the standard OpenTelemetry variables, e.g.
 `OTEL_EXPORTER_OTLP_ENDPOINT=http://collector:4318`, and turn metrics export on
 with `MANAGEMENT_OTLP_METRICS_EXPORT_ENABLED=true`.
 
+## Troubleshooting
+
+| Symptom | What to check |
+|---|---|
+| Gradle cannot find Java | Set `JAVA_HOME` or `PATH` to JDK 21 and check `java -version` |
+| Local PostgreSQL cannot bind its port | Check whether another process uses host port `5433`; see [compose.yaml](compose.yaml) |
+| `No space left on device` in PostgreSQL or an image build | Make space in Docker's storage, then retry |
+| `could not find an available, non-overlapping IPv4 address pool` | Check Docker network allocation and free or expand available address pools |
+| Flyway rejects an existing database | A database from the old single-migration layout or with edited migrations needs migration planning or a fresh database; the current per-module layout initializes empty databases |
+
 ## Contributing
 
 Contributions are welcome! Bug reports, feature suggestions, and pull
@@ -291,6 +356,7 @@ requests all help make this template better.
 1. **Fork** the repository and create your branch from `develop`
 
    ```bash
+   git switch develop
    git checkout -b feat/amazing-feature
    ```
 
