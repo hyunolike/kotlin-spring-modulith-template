@@ -12,6 +12,17 @@
 - Technology logos remain separate SVG files below the illustration. They are not generated or given 3D effects.
 - Both README languages share the image and retain their Mermaid diagrams.
 
+## Social preview
+
+- File: [social-preview.jpg](social-preview.jpg), 1774 × 887 (2:1), 199,103 bytes (below 1 MB).
+- Generated with the built-in `image_gen` tool using the existing module house as a visual reference. JPEG encoding only; no cropping or resizing.
+- Exact prompt and generation metadata: [social-preview.prompt.json](social-preview.prompt.json).
+- The title card simplifies the house to one application with three modules and a separate database. It is a sharing illustration; the detailed module communication diagram above remains the architecture reference.
+- Both README languages link to the same thumbnail in a collapsible section.
+- GitHub Social preview is a separate repository setting: Settings → General → Social preview → Edit → Upload an image. Committing this file alone does not configure the setting.
+- The upstream repository setting was uploaded and visually verified on January 2, 2027. Forks and repositories generated from this template need their own Social preview setting.
+- Validation: check the 2:1 dimensions, file size, image decoding, README paths and visible title before upload. No application code or dependency changes are needed for this artwork.
+
 ## Technology logo sources
 
 The following files are unchanged vendor SVGs, used to identify technologies in

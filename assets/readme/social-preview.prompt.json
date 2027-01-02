@@ -1,0 +1,11 @@
+{
+  "tool": "built-in image_gen",
+  "mode": "reference-guided generation",
+  "reference": "module-house.webp",
+  "original": "exec-0e31124e-43a9-46f1-903e-006b168b30a2.png",
+  "deliverable": "social-preview.jpg",
+  "width": 1774,
+  "height": 887,
+  "delivery": "JPEG encoding only; no crop or resize.",
+  "prompt": "Use case: stylized-concept.\nAsset type: GitHub repository social preview thumbnail, landscape exactly 2:1, 1800x900 requested canvas.\nInput image: reference image only — the existing Kotlin Spring Modulith module-house illustration. Preserve its warm ivory background, premium soft clay 3D material, rounded architectural modules, lavender/mint/peach/light-blue palette and understated product-render aesthetic.\nPrimary request: create a polished, instantly readable sharing thumbnail for the repository Kotlin Spring Modulith Template, in the same visual family as the supplied reference. This is a title card, not a detailed architecture diagram.\nComposition: generous safe margin at least 7% on every edge. Left 53% has large flat dark-navy typography with clean hierarchy and three lines exactly: \"Kotlin\" / \"Spring Modulith\" / \"Template\". Under it a smaller readable line exactly \"One app. Clear modules.\" Right 43% shows a cute miniature open-top ivory module house containing three contiguous lavender, mint and peach room blocks, on a shallow pale-blue application container plinth. Each room has a simple doorway; visually ONE application, not a cluster of separate deployed services. A small soft-blue database cylinder sits outside the application plinth at the far right. Simplify the model to stay recognizable at thumbnail size. No small technical labels or arrows, no brand emblems or fabricated logos, no version numbers, no characters. Existing detailed architecture diagram remains separate in README.\nLighting: warm soft studio light, subtle contact shadows, refined clay/vinyl finish, quiet premium engineering feel.\nText must be spelled exactly as quoted, with Spring Modulith on a single line if it fits; otherwise keep the title balanced without tiny type. No additional text, no watermark. Typography must remain legible at 640px wide."
+}
