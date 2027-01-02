@@ -38,6 +38,15 @@ Dotted arrow: `member → order` asynchronous event. Both modules use `shared`.
 PostgreSQL is separate from the application image.
 See [Module Communication](#module-communication) for the dependency rules.
 
+<details>
+<summary>Repository sharing thumbnail</summary>
+
+[Download the social preview](assets/readme/social-preview.jpg) · [Artwork and generation prompt](assets/readme/README.md#social-preview)
+
+<img src="assets/readme/social-preview.jpg" width="640" alt="Kotlin Spring Modulith Template — one app with three pastel 3D modules and a separate database" />
+
+</details>
+
 ## Table of Contents
 
 - [Features](#features)

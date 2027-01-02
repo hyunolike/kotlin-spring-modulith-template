@@ -38,6 +38,15 @@
 PostgreSQL은 앱 이미지와 별도로 실행합니다.
 의존 관계 규칙은 [모듈 간 통신](#모듈-간-통신)에서 확인할 수 있습니다.
 
+<details>
+<summary>저장소 공유용 썸네일</summary>
+
+[공유 썸네일 다운로드](assets/readme/social-preview.jpg) · [이미지와 생성 프롬프트](assets/readme/README.md#social-preview)
+
+<img src="assets/readme/social-preview.jpg" width="640" alt="Kotlin Spring Modulith Template — 하나의 앱 안에 세 파스텔 3D 모듈이 있고 데이터베이스는 별도로 배치된 공유 썸네일" />
+
+</details>
+
 ## 목차
 
 - [주요 기능](#주요-기능)
